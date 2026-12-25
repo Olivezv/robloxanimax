@@ -53,7 +53,21 @@ def new(n, preview=False):
 
 
 def finish():
-    """After a shot is built: only KEEP lights cast shadows (EEVEE flicker), and big textures are scaled to what the frame shows."""
+    """Apply adjustable project look controls, then prepare the scene for stable EEVEE rendering."""
+    look = P.get('look', {})
+    if look.get('matte', True):
+        rough = float(look.get('roughness', .82))
+        metal = float(look.get('metallic', 0.0))
+        spec = float(look.get('specular_ior_level', .22))
+        for mat in bpy.data.materials:
+            if not mat.use_nodes: continue
+            for node in mat.node_tree.nodes:
+                if node.type != 'BSDF_PRINCIPLED': continue
+                inputs = node.inputs
+                if 'Metallic' in inputs: inputs['Metallic'].default_value = metal
+                if 'Roughness' in inputs: inputs['Roughness'].default_value = rough
+                if 'Specular IOR Level' in inputs: inputs['Specular IOR Level'].default_value = spec
+                if 'Coat Weight' in inputs: inputs['Coat Weight'].default_value = 0.0
     if bpy.context.scene.render.engine.startswith('BLENDER_EEVEE'):
         K.eevee_lights(keep=tuple(KEEP), min_power=1e9); bpy.context.scene.eevee.shadow_pool_size = '512'
     for im in bpy.data.images:                                  # 4K maps on 300 px of screen make the GPU swap
