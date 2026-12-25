@@ -3,13 +3,13 @@
  "aspect": "9:16",
  "width": 1080,
  "fps": 24,
- "bpm": 120.0,
+ "bpm": 120,
  "engine": "EEVEE",
  "samples": 24,
  "ground_texture": null,
  "cast": {
   "anak": {
-   "scale": 1.0,
+   "scale": 1,
    "legs": true,
    "face": {
     "eye": 4.36,
@@ -38,7 +38,7 @@
    }
   },
   "nenek": {
-   "scale": 1.0,
+   "scale": 1,
    "legs": false,
    "face": {
     "eye": 4.4,
@@ -56,7 +56,7 @@
     },
     "top": {
      "color": "#B88620",
-     "sleeve": 1.0,
+     "sleeve": 1,
      "cuff": "#6E1620"
     },
     "lower": {
@@ -140,5 +140,12 @@
     ]
    }
   }
+ },
+ "look": {
+  "matte": true,
+  "roughness": 0.82,
+  "metallic": 0,
+  "specular_ior_level": 0.22,
+  "notes": "Adjustable finish: increase roughness toward 1 for a flatter toy/clay look; lower toward 0.5 for softer sheen."
  }
 }
