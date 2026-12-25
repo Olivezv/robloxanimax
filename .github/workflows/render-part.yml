@@ -1,0 +1,80 @@
+name: Render a saved film section
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder"
+        required: true
+        default: "examples/demo"
+        type: string
+      shot_ids:
+        description: "Comma-separated shot IDs from the project's timeline (for example 01,02)"
+        required: true
+        type: string
+      preview:
+        description: "Quarter-resolution review render"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  render-part:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libegl1 libsm6 libxkbcommon0
+
+      - name: Download Blender 5.1.2
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://download.blender.org/release/Blender5.1/blender-5.1.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "BLENDER=$RUNNER_TEMP/blender-5.1.2-linux-x64/blender" >> "$GITHUB_ENV"
+
+      - name: Get animation toolkit
+        run: |
+          git clone --depth 1 https://github.com/aaksa/cinematicanimation.git "$RUNNER_TEMP/cinematicanimation"
+          echo "CINE_KIT=$RUNNER_TEMP/cinematicanimation/blender" >> "$GITHUB_ENV"
+          echo "CINE_SCRIPTS=$RUNNER_TEMP/cinematicanimation/scripts" >> "$GITHUB_ENV"
+
+      - name: Build timeline and render selected shots
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          P="${{ inputs.project }}"
+          BP_DIR="$(dirname "$BLENDER")/5.1/python/bin"
+          BP="$(find "$BP_DIR" -maxdepth 1 -type f -name 'python3*' -perm -u+x | sort | head -n 1)"
+          test -n "$BP"
+          xvfb-run -a "$BLENDER" -b --factory-startup -P blender/block_ref.py -- "$P" --glb
+          xvfb-run -a "$BLENDER" -b --factory-startup -P blender/prep_cast.py -- "$P"
+          "$BP" -I scripts/voice.py "$P"
+          if [ "${{ inputs.preview }}" = "true" ]; then
+            xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" PREVIEW=1 bash scripts/render.sh "$P" "${{ inputs.shot_ids }}"
+          else
+            xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" bash scripts/render.sh "$P" "${{ inputs.shot_ids }}"
+          fi
+          echo "Rendered selected shots: ${{ inputs.shot_ids }}"
+
+      - name: Save frames, timeline and logs for later stitching
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-part-${{ inputs.shot_ids }}-${{ github.run_id }}
+          path: |
+            ${{ inputs.project }}/out/frames/
+            ${{ inputs.project }}/audio/timeline.json
+            ${{ inputs.project }}/logs/
+          if-no-files-found: warn
+          retention-days: 7
