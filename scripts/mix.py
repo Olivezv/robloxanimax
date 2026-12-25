@@ -59,7 +59,7 @@ def write(path, y):
         subprocess.run(base+['-af', f'aresample={SR}', '-c:a', 'pcm_s24le', '-y', path], check=True, capture_output=True)
         os.remove(tmp); print('wrote', os.path.relpath(path, R), '(silent demo track)'); return
     m = subprocess.run(base+['-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
-    j = json.loads(re.findall(r'\\{[^{}]*"input_i"[^{}]*\\}', m)[-1])
+    j = json.loads(re.findall(r'\{[^{}]*"input_i"[^{}]*\}', m)[-1])
     af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
           f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,aresample={SR}")
     subprocess.run(base+['-af', af, '-c:a', 'pcm_s24le', '-y', path], check=True, capture_output=True); os.remove(tmp)
