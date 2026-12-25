@@ -51,7 +51,17 @@ jobs:
 
           xvfb-run -a "$BLENDER" -b --factory-startup -P blender/block_ref.py -- examples/demo --glb
           xvfb-run -a "$BLENDER" -b --factory-startup -P blender/prep_cast.py -- examples/demo
-          xvfb-run -a "$BLENDER" -b --factory-startup -P scripts/voice.py -- examples/demo
+          # voice.py and mix.py are regular Python scripts, not Blender scripts.
+          # Use Blender's bundled Python so its installed numpy is available.
+          BP_DIR="$(dirname "$BLENDER")/5.1/python/bin"
+          BP="$(find "$BP_DIR" -maxdepth 1 -type f -name 'python3*' -perm -u+x | sort | head -n 1)"
+          if [[ -z "$BP" ]]; then
+            echo "Could not find Blender's bundled Python in $BP_DIR"
+            find "$(dirname "$BLENDER")/5.1/python" -maxdepth 3 -type f -name 'python3*' -print || true
+            exit 1
+          fi
+          "$BP" --version
+          "$BP" -I scripts/voice.py examples/demo
 
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.preview }}" == "false" ]]; then
             xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" bash scripts/render.sh examples/demo
@@ -59,7 +69,7 @@ jobs:
             xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" PREVIEW=1 bash scripts/render.sh examples/demo
           fi
 
-          xvfb-run -a "$BLENDER" -b --factory-startup -P scripts/mix.py -- examples/demo
+          "$BP" -I scripts/mix.py examples/demo
           CINE_SCRIPTS="$CINE_SCRIPTS" bash scripts/assemble.sh examples/demo
           test -s examples/demo/out/reel.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 examples/demo/out/reel.mp4
