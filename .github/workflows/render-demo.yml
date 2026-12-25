@@ -11,6 +11,7 @@ on:
   push:
     paths:
       - ".github/workflows/render-demo.yml"
+      - "scripts/mix.py"
 
 permissions:
   contents: read
