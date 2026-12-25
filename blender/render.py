@@ -24,7 +24,7 @@ mods = [importlib.import_module(os.path.basename(p)[:-3]) for p in sorted(glob.g
 ids = opt('--ids', ','.join(anima.TL)).split(',')
 for i in ids:
     fn = next((getattr(m, 's'+i) for m in mods if hasattr(m, 's'+i)), None)
-    if not fn: print('NO SHOT FUNCTION', 's'+i, flush=True); continue
+    if not fn: raise SystemExit(f'NO SHOT FUNCTION s{i}: no matching function in film/act_*.py')
     s = anima.TL[i]; n = s['n']
     want = sorted({max(1, min(n, round(float(x)*n))) for x in frac.split(',')}) if frac else list(range(1, n+1, step))
     nm = lambda f: f'{out}/{i}_{f:04d}.jpg' if frac else f'{out}/f_{s["f0"]+f-1:05d}.jpg'
@@ -41,7 +41,8 @@ for i in ids:
             try:
                 sc.frame_set(f); sc.render.filepath = p[:-4]+'.part.jpg'
                 bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, p); c += 1
+                if c == 1 or c % 12 == 0 or c == len(want): print(f'PROGRESS shot {i}: {c}/{len(want)} frames ({100*c/len(want):.1f}%)', flush=True)
             finally: os.remove(lock)
         print(f'SHOT {i} {c} frames {(time.time()-t0)/max(c, 1):.2f} s/frame', flush=True)
     except Exception:
-        print('SHOT FAILED', i, flush=True); traceback.print_exc()
+        print('SHOT FAILED', i, flush=True); traceback.print_exc(); raise
