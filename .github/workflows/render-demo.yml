@@ -1,0 +1,76 @@
+name: Render Robloxanimax demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Use a quick low-resolution preview (recommended)"
+        type: boolean
+        required: true
+        default: true
+  push:
+    paths:
+      - ".github/workflows/render-demo.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libegl1 libsm6 libxkbcommon0
+
+      - name: Download Blender 5.1.2
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://download.blender.org/release/Blender5.1/blender-5.1.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "BLENDER=$RUNNER_TEMP/blender-5.1.2-linux-x64/blender" >> "$GITHUB_ENV"
+
+      - name: Get the animation toolkit
+        run: |
+          git clone --depth 1 https://github.com/aaksa/cinematicanimation.git "$RUNNER_TEMP/cinematicanimation"
+          echo "CINE_KIT=$RUNNER_TEMP/cinematicanimation/blender" >> "$GITHUB_ENV"
+          echo "CINE_SCRIPTS=$RUNNER_TEMP/cinematicanimation/scripts" >> "$GITHUB_ENV"
+
+      - name: Build and render the no-cost demo
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          "$BLENDER" --version
+
+          xvfb-run -a "$BLENDER" -b --factory-startup -P blender/block_ref.py -- examples/demo --glb
+          xvfb-run -a "$BLENDER" -b --factory-startup -P blender/prep_cast.py -- examples/demo
+          xvfb-run -a "$BLENDER" -b --factory-startup -P scripts/voice.py -- examples/demo
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.preview }}" == "false" ]]; then
+            xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" bash scripts/render.sh examples/demo
+          else
+            xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" PREVIEW=1 bash scripts/render.sh examples/demo
+          fi
+
+          xvfb-run -a "$BLENDER" -b --factory-startup -P scripts/mix.py -- examples/demo
+          CINE_SCRIPTS="$CINE_SCRIPTS" bash scripts/assemble.sh examples/demo
+          test -s examples/demo/out/reel.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 examples/demo/out/reel.mp4
+
+      - name: Save the rendered video and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robloxanimax-demo
+          path: |
+            examples/demo/out/reel.mp4
+            examples/demo/logs/
+          if-no-files-found: warn
+          retention-days: 3
