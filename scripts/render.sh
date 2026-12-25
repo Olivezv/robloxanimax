@@ -3,7 +3,7 @@
 # sweeps pick up any frame a crash or a stale lock left out. Resumes: frames that exist are skipped.
 # PREVIEW=1 = a quarter of the size, 16 samples (a playblast to check motion and timing in minutes).
 # Run it in the background; it takes hours for a 60-80 s film (EEVEE, about 1.5-3 s a frame each worker on an M4).
-set -uo pipefail
+set -euo pipefail
 H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; P="$(cd "${1:?project}" && pwd)"; IDS="${2:-}"
 B="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"; O="$P/out/frames"; mkdir -p "$O" "$P/logs"
 find "$O" -name '*.lock' -delete; find "$O" -name '*.part.jpg' -delete
@@ -19,8 +19,17 @@ print(','.join(a) or '-', ','.join(b) or '-')
 PY
 )
 PV=""; [ "${PREVIEW:-}" = 1 ] && PV="--preview"
-run(){ [ "$2" = - ] || "$B" -b --factory-startup -P "$H/blender/render.py" -- "$P" --ids "$2" $PV > "$P/logs/render_$1.log" 2>&1; }
-run a "$A" & run b "$Bl" & wait
+run(){ [ "$2" = - ] || "$B" -b --factory-startup -P "$H/blender/render.py" -- "$P" --ids "$2" $PV 2>&1 | tee "$P/logs/render_$1.log"; }
+set +e
+run a "$A" & PA=$!
+run b "$Bl" & PB=$!
+wait "$PA"; SA=$?
+wait "$PB"; SB=$?
+set -e
+if [ "$SA" -ne 0 ] || [ "$SB" -ne 0 ]; then
+  echo "render workers failed: worker_a=$SA worker_b=$SB" >&2
+  exit 1
+fi
 WANT=$(python3 -I -c "import json; t=json.load(open('$P/audio/timeline.json')); print(sum(s['n'] for s in t['shots'] if s['id'] in '$IDS'.split(',')))")
 for k in 1 2 3; do
   HAVE=$(python3 -I -c "
@@ -28,7 +37,7 @@ import json, os; t=json.load(open('$P/audio/timeline.json'))
 print(sum(os.path.exists(f'$O/f_{f:05d}.jpg') for s in t['shots'] if s['id'] in '$IDS'.split(',') for f in range(s['f0'], s['f1']+1)))")
   echo "sweep $k: $HAVE / $WANT frames"; [ "$HAVE" -ge "$WANT" ] && break
   find "$O" -name '*.lock' -delete
-  "$B" -b --factory-startup -P "$H/blender/render.py" -- "$P" --ids "$IDS" $PV > "$P/logs/render_sweep$k.log" 2>&1
+  "$B" -b --factory-startup -P "$H/blender/render.py" -- "$P" --ids "$IDS" $PV 2>&1 | tee "$P/logs/render_sweep$k.log"
 done
 grep -h "^SHOT" "$P"/logs/render_*.log | sort | uniq
 echo "RENDER DONE $(date)"
