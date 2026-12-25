@@ -1,4 +1,4 @@
-name: Watch the latest preview
+name: Build and preview the story chunk
 
 on:
   push:
@@ -13,17 +13,19 @@ permissions:
   contents: read
 
 jobs:
-  preview:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Install rendering dependencies
+      - name: Install rendering dependencies and free TTS
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libegl1 libsm6 libxkbcommon0
+          python3 -m venv "$RUNNER_TEMP/tts-venv"
+          "$RUNNER_TEMP/tts-venv/bin/pip" install --upgrade pip edge-tts
 
       - name: Download Blender 5.1.2
         run: |
@@ -38,27 +40,48 @@ jobs:
           echo "CINE_KIT=$RUNNER_TEMP/cinematicanimation/blender" >> "$GITHUB_ENV"
           echo "CINE_SCRIPTS=$RUNNER_TEMP/cinematicanimation/scripts" >> "$GITHUB_ENV"
 
-      - name: Prepare cast and render demo preview
+      - name: Generate narration and frame-accurate timeline
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/tts-venv/bin/python" -m edge_tts --version
+          "$RUNNER_TEMP/tts-venv/bin/python" scripts/build_timeline.py examples/demo
+
+      - name: Prepare character assets
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |
           set -euo pipefail
           P="examples/demo"
-          BP_DIR="$(dirname "$BLENDER")/5.1/python/bin"
-          BP="$(find "$BP_DIR" -maxdepth 1 -type f -name 'python3*' -perm -u+x | sort | head -n 1)"
-          test -n "$BP"
           xvfb-run -a "$BLENDER" -b --factory-startup -P blender/block_ref.py -- "$P" --glb
           xvfb-run -a "$BLENDER" -b --factory-startup -P blender/prep_cast.py -- "$P"
-          "$BP" -I scripts/voice.py "$P"
-          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" PREVIEW=1 bash scripts/render.sh "$P"
-          ffmpeg -nostdin -y -v error -framerate 24 -i "$P/out/frames/f_%05d.jpg" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$P/out/watch-preview.mp4"
 
-      - name: Upload watchable MP4
+      - name: Check character intersections
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          xvfb-run -a "$BLENDER" -b --factory-startup -P blender/clip_check.py -- examples/demo --ids 01,02,03,04,05,06,07,08,09,10,11,12
+
+      - name: Render chunk 01 preview
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          P="examples/demo"
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe BLENDER="$BLENDER" PREVIEW=1 bash scripts/render.sh "$P" "01,02,03,04,05,06,07,08,09,10,11,12"
+          ffmpeg -nostdin -y -v error -framerate 24 -start_number 1 -i "$P/out/frames/f_%05d.jpg" -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart "$P/out/chunk-01-preview.mp4"
+
+      - name: Upload preview, narration and validation logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: watch-preview-${{ github.run_id }}
-          path: examples/demo/out/watch-preview.mp4
+          name: chunk-01-preview
+          path: |
+            examples/demo/out/chunk-01-preview.mp4
+            examples/demo/audio/timeline.json
+            examples/demo/logs/
           if-no-files-found: warn
           retention-days: 7
