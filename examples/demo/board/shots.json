@@ -1,38 +1,137 @@
 {
- "note": "One row per shot, in order. vo = what is said over it (must match phrases.txt word for word). lines = more than one speaker: [[who, text, gap_after_s], ...]. beats = length of a shot with no voice. look = the grade (scripts/grade.py): day | morning | golden | overcast for daylight, amber | noir | cold | sick | clean for low-key. caption = a small yellow label (a place, a term), or empty. en = the English line(s) for the bilingual cut. size / move / action / sound = the board, for you.",
- "shots": [
-  {
-   "id": "01",
-   "look": "amber",
-   "caption": "",
-   "beats": 4,
-   "vo": "",
-   "size": "medium",
-   "move": "slow push",
-   "action": "the child carries a steaming plate in",
-   "sound": "footsteps, spoon clink"
-  },
-  {
-   "id": "02",
-   "look": "amber",
-   "caption": "",
-   "beats": 4,
-   "vo": "",
-   "size": "close",
-   "move": "slow push",
-   "action": "grandmother looks up and smiles",
-   "sound": "plate set down"
-  },
-  {
-   "id": "03",
-   "look": "day",
-   "caption": "",
-   "beats": 5,
-   "vo": "",
-   "size": "wide",
-   "move": "slow drift",
-   "action": "outside at midday: the child brings the plate to the bench, grandmother turns and beams",
-   "sound": "birds, breeze, footsteps"
-  }
- ]
+  "note": "Chunk 01 of the original mystery film. One narrated shot per row; build_timeline.py creates narration, word timings, subtitles and audio/timeline.json.",
+  "shots": [
+    {
+      "id": "01",
+      "look": "cold",
+      "caption": "THE HOUSE AT THE END OF THE LANE",
+      "beats": 4,
+      "vo": "At the end of a narrow village lane stood a little house with green shutters, a crooked roof, and one window that never seemed to go dark. People walked past it quickly, especially after sunset.",
+      "size": "wide",
+      "move": "slow aerial push-in",
+      "action": "Establish the old house in rain and wind; one upstairs window glows.",
+      "sound": "rain, distant thunder, soft wind"
+    },
+    {
+      "id": "02",
+      "look": "amber",
+      "caption": "11:47 PM",
+      "beats": 4,
+      "vo": "Twelve-year-old Arin lived there with her grandmother. Most nights were ordinary: the kettle clicked, the old clock ticked, and the floorboards creaked as the house settled. Tonight, however, the clock was running seven minutes slow.",
+      "size": "wide to medium",
+      "move": "gentle push through bedroom doorway",
+      "action": "Arin sleeps in a small bedroom as the old clock ticks in the next room.",
+      "sound": "clock ticks, rain against glass"
+    },
+    {
+      "id": "03",
+      "look": "amber",
+      "caption": "THREE KNOCKS",
+      "beats": 4,
+      "vo": "Arin woke to a sound that did not belong with the rain. Three careful knocks came from somewhere inside the wall. Not from the door. Not from the window. From the wall beside her bed.",
+      "size": "close",
+      "move": "slow creep",
+      "action": "Arin wakes, listens, and turns toward the wall; dust trembles from the plaster.",
+      "sound": "three hollow knocks, ticking stops briefly"
+    },
+    {
+      "id": "04",
+      "look": "amber",
+      "caption": "GRANDMOTHER KNOWS",
+      "beats": 4,
+      "vo": "Her grandmother appeared in the doorway before Arin could call out. She looked frightened for just a second, then covered it with a smile. She told Arin it was only the pipes, and that she should go back to sleep.",
+      "size": "over shoulder",
+      "move": "soft dolly toward doorway",
+      "action": "Grandmother steps into the room, trying to look calm; Arin studies her face.",
+      "sound": "door hinge, soft slippers"
+    },
+    {
+      "id": "05",
+      "look": "amber",
+      "caption": "DON'T OPEN IT",
+      "beats": 4,
+      "vo": "But when Arin asked why the pipes knocked in threes, her grandmother stopped smiling. She crossed the room, pressed one hand against the wall, and whispered a warning: whatever happens, do not open it.",
+      "size": "two shot",
+      "move": "slow side track",
+      "action": "Grandmother touches the wall and warns Arin; Arin leans closer, confused.",
+      "sound": "low room tone, faint wood creak"
+    },
+    {
+      "id": "06",
+      "look": "cold",
+      "caption": "THE CLOCK STOPS",
+      "beats": 4,
+      "vo": "A tiny click came from the hallway. The clock had stopped at exactly eleven forty-seven. Its second hand trembled once, moved backwards, and then pointed straight at the wall. Arin had never seen a clock do that.",
+      "size": "insert close-up",
+      "move": "slow orbit around clock",
+      "action": "The clock hand jerks backwards and stops; the room's warm light cools.",
+      "sound": "clock click, reversed tick, low shimmer"
+    },
+    {
+      "id": "07",
+      "look": "cold",
+      "caption": "A SOUND FROM INSIDE",
+      "beats": 4,
+      "vo": "Then came the knocks again. Three this time, louder than before. The framed pictures rattled. A thin line of dust slipped from a seam in the wallpaper, tracing the outline of a door that had never been there.",
+      "size": "medium",
+      "move": "measured push toward wall",
+      "action": "Wallpaper ripples; dust reveals a narrow rectangular outline in the wall.",
+      "sound": "three heavy knocks, plaster dust"
+    },
+    {
+      "id": "08",
+      "look": "cold",
+      "caption": "THE HALLWAY",
+      "beats": 4,
+      "vo": "Grandmother reached for Arin's wrist, but Arin had already stepped into the hallway. The old boards groaned beneath her feet. At the far end, the little clock began ticking again, although its hands were still frozen.",
+      "size": "tracking wide",
+      "move": "backward tracking shot",
+      "action": "Arin walks cautiously down the hall while grandmother follows a few steps behind.",
+      "sound": "slow footsteps, isolated clock tick"
+    },
+    {
+      "id": "09",
+      "look": "cold",
+      "caption": "THE HIDDEN LATCH",
+      "beats": 4,
+      "vo": "The outline was real. A small brass latch sat beneath the peeling wallpaper, polished as if someone had touched it that very day. Arin raised her hand. Behind her, grandmother said her name in a voice Arin had never heard before.",
+      "size": "close",
+      "move": "slow push to hand and latch",
+      "action": "Arin reaches toward the brass latch; grandmother reaches out but hesitates.",
+      "sound": "cloth rustle, brass tap, tense breath"
+    },
+    {
+      "id": "10",
+      "look": "cold",
+      "caption": "THE DOOR OPENS",
+      "beats": 4,
+      "vo": "The latch turned by itself. The hidden panel opened a finger's width, and a ribbon of blue light spilled across the floor. It smelled like rain on warm stone. From the darkness came a soft, familiar humming.",
+      "size": "low angle",
+      "move": "slow tilt down then push",
+      "action": "The panel eases open; blue light spills across the floor and catches drifting dust.",
+      "sound": "old hinge, airy hum, rising shimmer"
+    },
+    {
+      "id": "11",
+      "look": "amber",
+      "caption": "A PHOTOGRAPH",
+      "beats": 4,
+      "vo": "Inside was not a monster or a staircase. It was a tiny room, perfectly clean, with a wooden table and a photograph standing upright. Arin stepped closer. The picture showed her grandmother as a child, holding hands with someone who looked exactly like Arin.",
+      "size": "reveal wide to insert",
+      "move": "slow reveal around panel edge",
+      "action": "Reveal a small hidden room and an old framed photograph; Arin stares at it.",
+      "sound": "soft room tone, single piano note"
+    },
+    {
+      "id": "12",
+      "look": "cold",
+      "caption": "SOMEONE IS STILL THERE",
+      "beats": 4,
+      "vo": "Before Arin could touch the photograph, a second shadow appeared behind the glass. It lifted one hand and tapped from the other side. Three times. Grandmother pulled Arin back, and the photograph turned slowly toward the door.",
+      "size": "tight two shot",
+      "move": "slow push then sharp settle",
+      "action": "A shadow moves inside the photograph; grandmother pulls Arin back as the frame turns.",
+      "sound": "three taps on glass, sharp sting, cut to silence"
+    }
+  ]
 }
