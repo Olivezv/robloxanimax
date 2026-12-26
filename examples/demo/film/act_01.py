@@ -181,7 +181,7 @@ def s12(n):
     a = Toy('anak', (-.5, 1.0, 0), 0, .74, 'wide')
     g = Toy('nenek', (-2.5, 1.8, 0), 25, 1.0, 'worry')
     a.hit(n//2, 5, head=(-14, 0, 0)).face(n//2, 'wide')
-    g.walk(1, n//3, (-2.5, 1.8), (-1.4, 1.5), stride=8, swing=8)
+    g.walk(1, n//3, (-2.5, 1.8), (-2.9, 2.1), stride=8, swing=8)
     g.hit(n//2+4, 4, arm_r=(48, 8, 0), torso=(-8, 0, 0)).face(n//2+4, 'worry')
     a.look(n//2+6, -.3, .2); a.life(n, .7); g.life(n, .7)
     Cam((1, (-2.8, -7.0, 3.4), (1.2, 4.8, 2.7), 35, 4),
